@@ -34,33 +34,48 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Username already taken");
         if (userRepository.existsByEmail(request.getEmail()))
             throw new IllegalArgumentException("Email already registered");
-        Role role;
-        if (request.getRole() != null) {
-            role = request.getRole();
-        } else {
-            role = Role.ROLE_USER;
-        }
+
+        Role role = request.getRole() != null ? request.getRole() : Role.ROLE_USER;
+
         UserEntity entity = new UserEntity();
         entity.setUsername(request.getUsername());
         entity.setEmail(request.getEmail());
         entity.setPassword(passwordEncoder.encode(request.getPassword()));
         entity.setRole(role);
         entity.setEnabled(true);
-        userRepository.save(entity);
 
-        UserDetails details = userDetailsService.loadUserByUsername(entity.getUsername());
-        String token = jwtService.generateToken(details);
-        return new AuthResponse(token, entity.getUsername(), role);
+        try {
+            UserEntity savedEntity = userRepository.save(entity);
+
+            // Add small delay to ensure MongoDB has indexed the new user
+            Thread.sleep(100);
+
+            UserDetails details = userDetailsService.loadUserByUsername(savedEntity.getUsername());
+            String token = jwtService.generateToken(details);
+            return new AuthResponse(token, savedEntity.getUsername(), role);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalArgumentException("Registration interrupted");
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Failed to create user account: " + e.getMessage());
+        }
     }
 
     @Override
     public AuthResponse login(LoginRequestDto request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
-                        request.getPassword()
-                )
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.getUsername(),
+                            request.getPassword()
+                    )
+            );
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid username or password");
+        }
+
         UserDetails details = userDetailsService.loadUserByUsername(request.getUsername());
         String token = jwtService.generateToken(details);
         Role role = getRoleFromAuthorities(details.getAuthorities());

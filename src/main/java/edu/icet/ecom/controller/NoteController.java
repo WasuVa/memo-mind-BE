@@ -22,11 +22,6 @@ import java.util.List;
 public class NoteController {
     private final NoteService noteService;
 
-    /**
-     * Create a new note
-     * @param request CreateNoteRequestDto containing title and content
-     * @return ResponseEntity with created note and 201 status
-     */
     @PostMapping
     @Operation(summary = "Create a new note", description = "Creates a new note with the provided title and content")
     public ResponseEntity<NoteResponseDto> createNote(@Valid @RequestBody CreateNoteRequestDto request) {
@@ -34,10 +29,6 @@ public class NoteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(note);
     }
 
-    /**
-     * Get all notes
-     * @return ResponseEntity with list of all notes
-     */
     @GetMapping
     @Operation(summary = "Get all notes", description = "Retrieves a list of all notes in the database")
     public ResponseEntity<List<NoteResponseDto>> getAllNotes() {
@@ -45,11 +36,6 @@ public class NoteController {
         return ResponseEntity.ok(notes);
     }
 
-    /**
-     * Get a note by ID
-     * @param id The note ID
-     * @return ResponseEntity with the note
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get note by ID", description = "Retrieves a specific note by its ID")
     public ResponseEntity<NoteResponseDto> getNoteById(
@@ -58,12 +44,6 @@ public class NoteController {
         return ResponseEntity.ok(note);
     }
 
-    /**
-     * Update a note
-     * @param id The note ID
-     * @param request CreateNoteRequestDto with updated title and content
-     * @return ResponseEntity with updated note
-     */
     @PutMapping("/{id}")
     @Operation(summary = "Update a note", description = "Updates an existing note with new title and content")
     public ResponseEntity<NoteResponseDto> updateNote(
@@ -73,11 +53,6 @@ public class NoteController {
         return ResponseEntity.ok(note);
     }
 
-    /**
-     * Delete a note
-     * @param id The note ID
-     * @return ResponseEntity with 204 status (No Content)
-     */
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a note", description = "Deletes a note by its ID")
     public ResponseEntity<Void> deleteNote(

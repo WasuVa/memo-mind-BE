@@ -23,14 +23,24 @@ public class CustomUserDetailsService implements UserDetailsService {
     @NullMarked
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserEntity entity = repository.findByUsername(username);
-        if (entity == null) throw new UsernameNotFoundException("User not found: "+username);
+        if (entity == null) throw new UsernameNotFoundException("User not found: " + username);
+
+        if (entity.getRole() == null) {
+            throw new UsernameNotFoundException("User role not set for user: " + username);
+        }
+
+        if (!entity.getEnabled()) {
+            throw new UsernameNotFoundException("User account is disabled: " + username);
+        }
+
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(entity.getRole().name());
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
         authorities.add(authority);
+
         return new User(
                 entity.getUsername(),
                 entity.getPassword(),
-                entity.getEnabled(),
+                true,
                 true,
                 true,
                 true,

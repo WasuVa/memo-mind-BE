@@ -37,9 +37,22 @@ public class NoteServiceImpl implements NoteService {
         return mapToResponseDto(note);
     }
 
+    public NoteResponseDto getNoteByIdAndUserId(String id, String userId) {
+        NoteEntity note = noteRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new NoteNotFoundException("Note with id " + id + " not found or access denied"));
+        return mapToResponseDto(note);
+    }
+
     @Override
     public List<NoteResponseDto> getAllNotes() {
         List<NoteEntity> notes = noteRepository.findAll();
+        return notes.stream()
+                .map(this::mapToResponseDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<NoteResponseDto> getNotesByUserId(String userId) {
+        List<NoteEntity> notes = noteRepository.findByUserId(userId);
         return notes.stream()
                 .map(this::mapToResponseDto)
                 .collect(Collectors.toList());
@@ -58,11 +71,29 @@ public class NoteServiceImpl implements NoteService {
         return mapToResponseDto(updatedNote);
     }
 
+    public NoteResponseDto updateNoteByIdAndUserId(String id, String userId, CreateNoteRequestDto request) {
+        NoteEntity note = noteRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new NoteNotFoundException("Note with id " + id + " not found or access denied"));
+
+        note.setTitle(request.getTitle());
+        note.setContent(request.getContent());
+        note.setUpdatedAt(LocalDateTime.now());
+
+        NoteEntity updatedNote = noteRepository.save(note);
+        return mapToResponseDto(updatedNote);
+    }
+
     @Override
     public void deleteNote(String id) {
         if (!noteRepository.existsById(id)) {
             throw new NoteNotFoundException("Note with id " + id + " not found");
         }
+        noteRepository.deleteById(id);
+    }
+
+    public void deleteNoteByIdAndUserId(String id, String userId) {
+        NoteEntity note = noteRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new NoteNotFoundException("Note with id " + id + " not found or access denied"));
         noteRepository.deleteById(id);
     }
 

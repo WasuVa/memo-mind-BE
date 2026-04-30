@@ -1,12 +1,11 @@
 spring:
   application:
     name: memo-mind
-  mongodb:
-    uri: mongodb+srv://wasudadark999_db_user:Wasuda123@wasuda.wr7sphy.mongodb.net/memoMind?appName=memomind&retryWrites=true&w=majority&socketTimeoutMS=10000&connectTimeoutMS=10000
-    auto-index-creation: false
   data:
     mongodb:
-      lazy-initialization: true
+      uri: mongodb+srv://wasudadark999_db_user:Wasuda123@cluster1.ocy1jx4.mongodb.net/memoMind?appName=Cluster1&retryWrites=true&w=majority
+      lazy-initialization: false
+      auto-index-creation: false
   webflux:
     base-path: /
 
@@ -31,7 +30,3 @@ app:
 logging:
   level:
     org.mongodb: WARN
-    org.springframework.web: DEBUG
-    org.springframework.security: DEBUG
-    org.springdoc: DEBUG
-    edu.icet.ecom: DEBUG
