@@ -1,0 +1,25 @@
+spring:
+  data:
+    mongodb:
+      # Local MongoDB configuration (use this if running MongoDB locally)
+      # uri: mongodb://localhost:27017/memoMind
+
+      # MongoDB Atlas configuration (currently used)
+      uri: mongodb+srv://wasudadark999_db_user:Wasuda123@wasuda.wr7sphy.mongodb.net/memoMind?appName=memomind&retryWrites=true&w=majority
+
+  application:
+    name: memo-mind
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: 40c4e6e275525ef064082170c3c7feffa65d51ebe24e446c233fb1c7141c5b82
+    expiration: 86400000
+
+logging:
+  level:
+    org.mongodb: WARN
+    org.springframework.data.mongodb: DEBUG
+

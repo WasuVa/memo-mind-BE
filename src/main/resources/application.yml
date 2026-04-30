@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: memo-mind
+  mongodb:
+    uri: mongodb+srv://wasudadark999_db_user:Wasuda123@wasuda.wr7sphy.mongodb.net/memoMind?appName=memomind&retryWrites=true&w=majority&socketTimeoutMS=10000&connectTimeoutMS=10000
+    auto-index-creation: false
+  data:
+    mongodb:
+      lazy-initialization: true
+  webflux:
+    base-path: /
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+
+server:
+  port: 8080
+
+
+app:
+  jwt:
+    secret: 40c4e6e275525ef064082170c3c7feffa65d51ebe24e446c233fb1c7141c5b82
+    expiration: 86400000
+
+logging:
+  level:
+    org.mongodb: WARN
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+    org.springdoc: DEBUG
+    edu.icet.ecom: DEBUG
